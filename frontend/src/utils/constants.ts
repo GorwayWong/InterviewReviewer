@@ -1,0 +1,2 @@
+export const MAX_MARKDOWN_FILE_SIZE = 2 * 1024 * 1024
+export const MAX_IMAGE_FILE_SIZE = 8 * 1024 * 1024

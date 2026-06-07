@@ -1,0 +1,90 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: interreview-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/interreview}
+    username: ${SPRING_DATASOURCE_USERNAME:interreview}
+    password: ${SPRING_DATASOURCE_PASSWORD:interreview}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    issuer: ${JWT_ISSUER:interreview}
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
+    access-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-ttl: ${JWT_REFRESH_TTL:P30D}
+    cookie-secure: ${JWT_COOKIE_SECURE:false}
+    cookie-same-site: ${JWT_COOKIE_SAME_SITE:Lax}
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+      temperature: ${DEEPSEEK_TEMPERATURE:0.2}
+      max-tokens: ${DEEPSEEK_MAX_TOKENS:4096}
+    embedding:
+      enabled: ${EMBEDDING_ENABLED:false}
+      api-key: ${EMBEDDING_API_KEY:}
+      base-url: ${EMBEDDING_BASE_URL:https://api.siliconflow.cn/v1}
+      model: ${EMBEDDING_MODEL:BAAI/bge-m3}
+      top-k: ${EMBEDDING_TOP_K:5}
+      max-distance: ${EMBEDDING_MAX_DISTANCE:0.28}
+    http:
+      connect-timeout: ${AI_HTTP_CONNECT_TIMEOUT:PT5S}
+      read-timeout: ${AI_HTTP_READ_TIMEOUT:PT60S}
+      max-attempts: ${AI_HTTP_MAX_ATTEMPTS:2}
+      retry-backoff: ${AI_HTTP_RETRY_BACKOFF:PT1S}
+  rate-limit:
+    auth-login:
+      capacity: ${RATE_LIMIT_AUTH_LOGIN_CAPACITY:10}
+      refill-period: ${RATE_LIMIT_AUTH_LOGIN_REFILL:PT1M}
+    auth-register:
+      capacity: ${RATE_LIMIT_AUTH_REGISTER_CAPACITY:5}
+      refill-period: ${RATE_LIMIT_AUTH_REGISTER_REFILL:PT1H}
+    import-text:
+      capacity: ${RATE_LIMIT_IMPORT_TEXT_CAPACITY:10}
+      refill-period: ${RATE_LIMIT_IMPORT_TEXT_REFILL:PT1H}
+    ai-extraction:
+      capacity: ${RATE_LIMIT_AI_EXTRACTION_CAPACITY:60}
+      refill-period: ${RATE_LIMIT_AI_EXTRACTION_REFILL:PT1M}
+    ai-embedding:
+      capacity: ${RATE_LIMIT_AI_EMBEDDING_CAPACITY:120}
+      refill-period: ${RATE_LIMIT_AI_EMBEDDING_REFILL:PT1M}
+  cache:
+    import-job-ttl: ${CACHE_IMPORT_JOB_TTL:PT30M}
+    ai-result-ttl: ${CACHE_AI_RESULT_TTL:P1D}
+    topic-tree-ttl: ${CACHE_TOPIC_TREE_TTL:PT1H}
+  storage:
+    provider: aliyun-oss
+    region: ${ALIYUN_OSS_REGION:}
+    endpoint: ${ALIYUN_OSS_ENDPOINT:}
+    bucket: ${ALIYUN_OSS_BUCKET:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    public-base-url: ${ALIYUN_OSS_PUBLIC_BASE_URL:}

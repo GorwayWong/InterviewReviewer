@@ -8,6 +8,11 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
+/**
+ * OSS object key 生成器。
+ *
+ * <p>路径中包含 userId 和年月，既能按用户隔离，也能让对象列表更容易按时间管理。</p>
+ */
 @Component
 public class ObjectKeyGenerator {
 
@@ -23,6 +28,9 @@ public class ObjectKeyGenerator {
         this.clock = clock;
     }
 
+    /**
+     * 生成图片对象路径。
+     */
     public String imageKey(UUID userId, String originalFilename) {
         String extension = extension(originalFilename);
         LocalDate today = LocalDate.now(clock);
@@ -35,6 +43,9 @@ public class ObjectKeyGenerator {
         );
     }
 
+    /**
+     * 提取并校验扩展名。
+     */
     private String extension(String originalFilename) {
         if (originalFilename == null || !originalFilename.contains(".")) {
             throw ApiException.badRequest("Image filename must include an extension");

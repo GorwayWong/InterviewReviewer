@@ -1,20 +1,24 @@
 <template>
-  <el-card v-if="job" class="import-job-progress" shadow="never">
+  <el-card v-if="job" class="import-job-progress glass-card" shadow="never">
     <template #header>
       <div class="import-job-progress__header">
-        <span>Markdown 分段进度</span>
-        <el-tag :type="tagType">{{ statusText }}</el-tag>
+        <div>
+          <span v-if="title" class="import-job-progress__title">{{ title }}</span>
+          <span v-else class="import-job-progress__title--placeholder">Markdown 分段进度</span>
+        </div>
+        <el-tag :type="tagType" effect="dark">{{ statusText }}</el-tag>
       </div>
     </template>
 
-    <el-progress :percentage="job.progress" :status="progressStatus" :format="formatProgress" />
+    <el-progress :percentage="job.progress" :status="progressStatus" :format="formatProgress" :stroke-width="8" />
+
     <div class="import-job-progress__meta">
       <span>{{ segmentText }}</span>
-      <span>Job: {{ job.jobId }}</span>
+      <span class="import-job-progress__jobid">Job: {{ job.jobId }}</span>
     </div>
 
-    <el-alert v-if="job.warning" :title="job.warning" type="warning" show-icon :closable="false" />
-    <el-alert v-if="job.errorMessage" :title="job.errorMessage" type="error" show-icon :closable="false" />
+    <el-alert v-if="job.warning" :title="job.warning" type="warning" show-icon :closable="false" style="margin-top: 14px" />
+    <el-alert v-if="job.errorMessage" :title="job.errorMessage" type="error" show-icon :closable="false" style="margin-top: 14px" />
   </el-card>
 </template>
 
@@ -25,6 +29,7 @@ import type { ImportJobResponse } from '@/types/import'
 
 const props = defineProps<{
   job: ImportJobResponse | null
+  title?: string
 }>()
 
 const tagType = computed(() => {
@@ -34,7 +39,7 @@ const tagType = computed(() => {
     case 'FAILED':
       return 'danger'
     case 'PROCESSING':
-      return 'primary'
+      return ''
     default:
       return 'info'
   }

@@ -7,10 +7,21 @@ import com.gorway.interreview.common.RedisRateLimitService;
 import com.gorway.interreview.config.AppProperties;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * 基于 DeepSeek 的结构化抽题服务。
+ *
+ * <p>这是导入流程的首选抽题器：让模型把 Markdown 片段转换成题卡 JSON。
+ * 为了保证导入可用性，模型不可用、限流、调用失败或解析失败时都会退回
+ * {@link RuleBasedQuestionExtractor}。</p>
+ */
 @Service
 public class DeepSeekQuestionExtractionService implements QuestionExtractionService {
+
+    private static final Logger log = LoggerFactory.getLogger(DeepSeekQuestionExtractionService.class);
 
     private static final String SYSTEM_PROMPT = """
         你是面试题导入清洗器。你必须输出 json，不要输出解释性文本。
@@ -59,6 +70,12 @@ public class DeepSeekQuestionExtractionService implements QuestionExtractionServ
         this.rateLimitService = rateLimitService;
     }
 
+    /**
+     * 从一个 Markdown 片段中抽取题卡。
+     *
+     * <p>结果按模型和片段内容缓存，避免同一资料重复导入时反复消耗模型调用。
+     * warning 字段用于告诉上游本次是否发生 AI 降级，但不阻断入库。</p>
+     */
     @Override
     public QuestionExtractionResult extract(String segmentMarkdown) {
         if (!chatModelClient.isConfigured()) {
@@ -92,6 +109,12 @@ public class DeepSeekQuestionExtractionService implements QuestionExtractionServ
         }
     }
 
+    /**
+     * 解析模型返回的 JSON。
+     *
+     * <p>模型可能返回数组，也可能按约定返回 {"questions": [...]}；无法解析时返回空列表，
+     * 让上层走规则兜底。</p>
+     */
     private List<QuestionCard> parseCards(String content) {
         if (content == null || content.isBlank()) {
             return List.of();
@@ -119,10 +142,19 @@ public class DeepSeekQuestionExtractionService implements QuestionExtractionServ
             }
             return cards;
         } catch (Exception exception) {
+            log.warn("Failed to parse AI response as JSON, falling back to rule-based extraction: {}",
+                exception.getMessage().length() > 200
+                    ? exception.getMessage().substring(0, 200) + "..."
+                    : exception.getMessage());
             return List.of();
         }
     }
 
+    /**
+     * 记录 AI 调用审计信息。
+     *
+     * <p>只保存请求 hash 和状态，不保存完整资料内容，减少敏感内容落库。</p>
+     */
     private void logCall(String request, String status, String errorMessage) {
         if (aiCallLogRepository == null) {
             return;

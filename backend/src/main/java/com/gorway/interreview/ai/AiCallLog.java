@@ -9,6 +9,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * AI 调用审计记录。
+ *
+ * <p>日志用于观察抽题服务是否成功、是否限流或降级。requestHash 只保存请求内容的 SHA-256，
+ * 不保存原始 Markdown，避免把用户资料全文写入审计表。</p>
+ */
 @Entity
 @Table(name = "ai_call_log")
 public class AiCallLog {

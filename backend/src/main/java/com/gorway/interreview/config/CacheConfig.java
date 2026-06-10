@@ -10,6 +10,12 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 
+/**
+ * Redis 缓存配置。
+ *
+ * <p>Spring Cache 的默认 TTL 为 1 小时；业务上手写的缓存如 AI 结果和导入任务状态，
+ * 会使用 {@link AppProperties.Cache} 中的专用 TTL。</p>
+ */
 @Configuration
 @EnableCaching
 public class CacheConfig {

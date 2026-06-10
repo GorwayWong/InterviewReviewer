@@ -9,6 +9,12 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
+/**
+ * 外部 Embedding 服务客户端。
+ *
+ * <p>Embedding 用来把题面转换成向量，供 pgvector 召回相似题。它是导入增强能力，
+ * 未配置、限流或空输入时会返回空结果。</p>
+ */
 @Component
 public class HttpEmbeddingClient implements EmbeddingClient {
 
@@ -34,6 +40,11 @@ public class HttpEmbeddingClient implements EmbeddingClient {
         return appProperties.getAi().getEmbedding().isUsable();
     }
 
+    /**
+     * 为输入文本生成向量。
+     *
+     * <p>返回前会校验向量维度，防止不同模型或配置不一致的数据写入 pgvector 列。</p>
+     */
     @Override
     public Optional<EmbeddingResult> embed(String input) {
         if (!isConfigured() || input == null || input.isBlank()) {

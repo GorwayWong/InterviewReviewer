@@ -5,6 +5,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
+/**
+ * 统一哈希工具。
+ *
+ * <p>项目中用 SHA-256 生成资料 hash、题面 canonical key、refresh token hash 和 AI 请求 hash。</p>
+ */
 public final class Hashing {
 
     private Hashing() {

@@ -11,6 +11,11 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 系统用户。
+ *
+ * <p>用户是所有业务数据的隔离边界；导入的资料、题目、主题和复习卡都会带 userId。</p>
+ */
 @Entity
 @Table(name = "app_user")
 public class AppUser {

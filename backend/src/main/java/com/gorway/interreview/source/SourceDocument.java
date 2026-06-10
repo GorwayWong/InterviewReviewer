@@ -11,6 +11,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 用户导入的原始资料。
+ *
+ * <p>当前版本以 Markdown 文本作为主输入。导入完成后，资料本身和抽出的题目通过
+ * {@link SourceQuestion} 建立引用，而不是把题目嵌在文档实体里。</p>
+ */
 @Entity
 @Table(name = "source_document")
 public class SourceDocument {

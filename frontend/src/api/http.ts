@@ -9,8 +9,23 @@ interface RetriableAxiosRequestConfig extends AxiosRequestConfig {
   _retry?: boolean
 }
 
-let refreshPromise: Promise<void> | null = null
-
+// ── 前端 API 通信层 ──
+//
+// 架构决策：前端统一通过 /api 前缀访问后端。
+// - 开发环境：Vite proxy 将 /api 转发到 localhost:8080
+// - Docker/生产环境：nginx 将 /api 反向代理到 backend 容器
+//
+// ── Token 刷新机制 ──
+// 1. 请求拦截器：自动附加 Bearer access token
+// 2. 响应拦截器：检测 401 → 调用 authStore.refresh() → 重放原请求
+//    - refresh 接口自身失败不重试（避免死循环）
+//    - refresh 去重由 authStore 的 _refreshPromise 保证（多个并发 401 只发一次刷新请求）
+//    - 刷新失败 → 清空 session → 跳转登录页
+// 3. 响应解包：后端统一返回 ApiResult<T>，拦截器自动取 data 字段，code≠0 时抛 ApiError
+//
+// ── 错误处理 ──
+// 所有 API 错误都会被标准化为 ApiError 类型，
+// 业务代码通过 showApiError() 展示给用户，traceId 附在错误消息中方便排查。
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api',
   withCredentials: true,
@@ -33,16 +48,12 @@ http.interceptors.response.use(
     const status = error.response?.status
     const isRefreshRequest = originalRequest?.url?.includes('/auth/refresh')
 
-    if (status === 401 && originalRequest && !originalRequest._retry && !isRefreshRequest) {
+      // access token 过期时，先刷新令牌再重放原请求；刷新接口自身失败不能递归重试。
+      // refresh 去重由 authStore.refresh() 内部保证，这里直接调用即可。
+      if (status === 401 && originalRequest && !originalRequest._retry && !isRefreshRequest) {
       originalRequest._retry = true
       try {
-        if (!refreshPromise) {
-          const authStore = useAuthStore()
-          refreshPromise = authStore.refresh().finally(() => {
-            refreshPromise = null
-          })
-        }
-        await refreshPromise
+        await useAuthStore().refresh()
         return http(originalRequest)
       } catch {
         const authStore = useAuthStore()
@@ -81,7 +92,7 @@ export function normalizeAxiosError(error: AxiosError<ApiResult<unknown>>): ApiE
 
 export function showApiError(error: unknown, fallback = '操作失败') {
   if (error instanceof ApiError) {
-    const suffix = error.traceId ? `（TraceId: ${error.traceId}）` : ''
+    const suffix = error.traceId ? `(TraceId: ${error.traceId})` : ''
     ElMessage.error(`${error.message || fallback}${suffix}`)
     return
   }

@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * 资料和题目的关联仓库。
+ */
 public interface SourceQuestionRepository extends JpaRepository<SourceQuestion, UUID> {
 
     boolean existsByDocumentIdAndQuestionId(UUID documentId, UUID questionId);
@@ -19,6 +22,11 @@ public interface SourceQuestionRepository extends JpaRepository<SourceQuestion, 
 
     void deleteByQuestionId(UUID questionId);
 
+    /**
+     * 删除当前用户资料下对某道题的全部来源引用。
+     *
+     * <p>用于用户在练习页删除题目时，先断开自己资料中的来源关系。</p>
+     */
     @Modifying
     @Query("""
         delete from SourceQuestion sq
@@ -30,6 +38,12 @@ public interface SourceQuestionRepository extends JpaRepository<SourceQuestion, 
         """)
     void deleteByUserIdAndQuestionId(@Param("userId") UUID userId, @Param("questionId") UUID questionId);
 
+    /**
+     * 找出某份资料抽出的所有题目 id，用于删除资料后的孤儿题清理。
+     */
     @Query("select sq.questionId from SourceQuestion sq where sq.documentId = :documentId")
     List<UUID> findQuestionIdsByDocumentId(@Param("documentId") UUID documentId);
+
+    @Query("select sq.documentId, count(sq) from SourceQuestion sq where sq.documentId in :documentIds group by sq.documentId")
+    List<Object[]> countGroupedByDocumentIds(@Param("documentIds") List<UUID> documentIds);
 }

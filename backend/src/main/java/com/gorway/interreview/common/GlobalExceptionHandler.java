@@ -1,6 +1,8 @@
 package com.gorway.interreview.common;
 
 import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -9,8 +11,16 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * 全局异常到 HTTP 响应的映射。
+ *
+ * <p>业务代码抛 {@link ApiException} 表达明确错误；认证、校验和其他未知异常在这里统一包装成
+ * {@link Result}，保持前端响应格式一致。</p>
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Result<Void>> handleApiException(ApiException exception) {
@@ -35,7 +45,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleOther(Exception exception) {
-        return ResponseEntity.internalServerError().body(Result.error(500, exception.getMessage()));
+        log.error("Unhandled exception", exception);
+        return ResponseEntity.internalServerError().body(Result.error(500, "Internal server error"));
     }
 
     private HttpStatus toStatus(int code) {

@@ -5,9 +5,18 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
+/**
+ * 不依赖外部模型的兜底抽题器。
+ *
+ * <p>它识别常见的 Q/A、问题/答案、题目/解析格式；如果没有明确格式，
+ * 会把整个片段当作一道需要补答案的题。这样即使没有 AI 配置，导入也能产生可编辑题卡。</p>
+ */
 @Component
 public class RuleBasedQuestionExtractor {
 
+    /**
+     * 从 Markdown 中抽取题卡。
+     */
     public List<QuestionCard> extract(String markdown) {
         if (markdown == null || markdown.isBlank()) {
             return List.of();
@@ -19,6 +28,11 @@ public class RuleBasedQuestionExtractor {
         return List.of(new QuestionCard(trimQuestion(markdown), "", inferTopics(markdown), "unknown", true).normalized());
     }
 
+    /**
+     * 按行识别题目和答案边界。
+     *
+     * <p>遇到新的题目前，会把上一组 stem/answer 收束成一张卡。</p>
+     */
     private List<QuestionCard> extractLineBased(String markdown) {
         List<QuestionCard> cards = new ArrayList<>();
         StringBuilder stem = new StringBuilder();
@@ -87,6 +101,11 @@ public class RuleBasedQuestionExtractor {
         return value.replaceFirst("(?s)^#{1,6}\\s+", "").trim();
     }
 
+    /**
+     * 基于关键词粗略推断主题。
+     *
+     * <p>规则抽题的主题只是兜底标签；AI 抽题成功时会使用模型返回的主题。</p>
+     */
     private List<String> inferTopics(String text) {
         String lower = text.toLowerCase(Locale.ROOT);
         List<String> topics = new ArrayList<>();

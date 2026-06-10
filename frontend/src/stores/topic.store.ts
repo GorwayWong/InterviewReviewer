@@ -6,14 +6,14 @@ import type { TopicNode } from '@/types/topic'
 
 interface TopicState {
   tree: TopicNode[]
-  selectedTopicIds: UUID[]
+  selectedTopicId: UUID | null
   loading: boolean
 }
 
 export const useTopicStore = defineStore('topic', {
   state: (): TopicState => ({
     tree: [],
-    selectedTopicIds: [],
+    selectedTopicId: null,
     loading: false,
   }),
   actions: {
@@ -25,11 +25,11 @@ export const useTopicStore = defineStore('topic', {
         this.loading = false
       }
     },
-    setSelectedTopicIds(ids: UUID[]) {
-      this.selectedTopicIds = ids
+    setSelectedTopicId(id: UUID | null) {
+      this.selectedTopicId = id
     },
     clearSelected() {
-      this.selectedTopicIds = []
+      this.selectedTopicId = null
     },
   },
 })

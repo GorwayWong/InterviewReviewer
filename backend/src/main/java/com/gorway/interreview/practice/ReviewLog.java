@@ -11,6 +11,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 单次复习日志。
+ *
+ * <p>ReviewCard 保存当前状态，ReviewLog 保存历史行为。schedulerSnapshotJson 会记录本次评分后
+ * 的调度结果，便于之后分析调度策略和用户学习曲线。</p>
+ */
 @Entity
 @Table(name = "review_log")
 public class ReviewLog {

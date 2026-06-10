@@ -13,6 +13,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 用户题库中的题目主体。
+ *
+ * <p>题面、答案、难度和状态都存在这里；来源资料、主题、复习卡和向量是围绕题目展开的附属关系。
+ * 同一用户内通过 canonicalKey 做精确去重。</p>
+ */
 @Entity
 @Table(
     name = "question",
@@ -27,6 +33,9 @@ public class Question {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    /**
+     * 题面归一化后的 SHA-256，用于同用户范围内精确去重。
+     */
     @Column(name = "canonical_key", nullable = false)
     private String canonicalKey;
 
@@ -39,6 +48,9 @@ public class Question {
     @Column(name = "ai_explanation_md", columnDefinition = "text")
     private String aiExplanationMd;
 
+    /**
+     * 这道题在导入资料中出现的次数。重复导入或多份资料命中同题时递增。
+     */
     @Column(name = "occurrence_count", nullable = false)
     private int occurrenceCount = 1;
 

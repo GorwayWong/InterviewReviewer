@@ -3,10 +3,18 @@ package com.gorway.interreview.config;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * app.* 配置绑定对象。
+ *
+ * <p>这里集中放业务可调参数：JWT 生命周期、AI 供应商、Embedding、对象存储、限流桶和缓存 TTL。
+ * 默认值保证本地能启动；真正调用外部服务需要通过环境变量补齐 key 和存储配置。</p>
+ */
 @ConfigurationProperties(prefix = "app")
 public class AppProperties {
 
     private final Jwt jwt = new Jwt();
+    private final Auth auth = new Auth();
+    private final Cors cors = new Cors();
     private final Ai ai = new Ai();
     private final Storage storage = new Storage();
     private final RateLimit rateLimit = new RateLimit();
@@ -14,6 +22,14 @@ public class AppProperties {
 
     public Jwt getJwt() {
         return jwt;
+    }
+
+    public Auth getAuth() {
+        return auth;
+    }
+
+    public Cors getCors() {
+        return cors;
     }
 
     public Ai getAi() {
@@ -32,6 +48,9 @@ public class AppProperties {
         return cache;
     }
 
+    /**
+     * JWT 与 refresh cookie 配置。
+     */
     public static class Jwt {
         private String issuer = "interreview";
         private String secret = "change-me-change-me-change-me-change-me";
@@ -98,6 +117,69 @@ public class AppProperties {
         }
     }
 
+    /**
+     * 认证业务配置：冷却时间、验证码 TTL 等。
+     */
+    public static class Auth {
+        private Duration sendCodeCooldown = Duration.ofSeconds(60);
+        private Duration verificationCodeTtl = Duration.ofMinutes(10);
+        private String verificationMailFrom = "";
+        private String verificationMailSubject = "InterReview 注册验证码";
+
+        public Duration getSendCodeCooldown() {
+            return sendCodeCooldown;
+        }
+
+        public void setSendCodeCooldown(Duration sendCodeCooldown) {
+            this.sendCodeCooldown = sendCodeCooldown;
+        }
+
+        public Duration getVerificationCodeTtl() {
+            return verificationCodeTtl;
+        }
+
+        public void setVerificationCodeTtl(Duration verificationCodeTtl) {
+            this.verificationCodeTtl = verificationCodeTtl;
+        }
+
+        public String getVerificationMailFrom() {
+            return verificationMailFrom;
+        }
+
+        public void setVerificationMailFrom(String verificationMailFrom) {
+            this.verificationMailFrom = verificationMailFrom;
+        }
+
+        public String getVerificationMailSubject() {
+            return verificationMailSubject;
+        }
+
+        public void setVerificationMailSubject(String verificationMailSubject) {
+            this.verificationMailSubject = verificationMailSubject;
+        }
+    }
+
+    /**
+     * 跨域配置。生产环境应显式配置前端域名。
+     */
+    public static class Cors {
+        private java.util.List<String> allowedOriginPatterns = java.util.List.of(
+            "http://localhost:*",
+            "http://127.0.0.1:*"
+        );
+
+        public java.util.List<String> getAllowedOriginPatterns() {
+            return allowedOriginPatterns;
+        }
+
+        public void setAllowedOriginPatterns(java.util.List<String> allowedOriginPatterns) {
+            this.allowedOriginPatterns = allowedOriginPatterns;
+        }
+    }
+
+    /**
+     * AI 能力配置入口。
+     */
     public static class Ai {
         private final DeepSeek deepseek = new DeepSeek();
         private final Embedding embedding = new Embedding();
@@ -116,6 +198,11 @@ public class AppProperties {
         }
     }
 
+    /**
+     * DeepSeek Chat 模型配置。
+     *
+     * <p>apiKey 为空时视为未启用，抽题和合并裁决会自动走降级路径。</p>
+     */
     public static class DeepSeek {
         private String apiKey = "";
         private String baseUrl = "https://api.deepseek.com";
@@ -168,6 +255,11 @@ public class AppProperties {
         }
     }
 
+    /**
+     * Embedding 服务配置。
+     *
+     * <p>当前默认模型 BAAI/bge-m3 维度固定为 1024，维度不匹配会导致 pgvector 数据不可比较。</p>
+     */
     public static class Embedding {
         public static final int REQUIRED_DIMENSION = 1024;
 
@@ -243,6 +335,9 @@ public class AppProperties {
         }
     }
 
+    /**
+     * AI HTTP 调用的超时和重试配置。
+     */
     public static class Http {
         private Duration connectTimeout = Duration.ofSeconds(5);
         private Duration readTimeout = Duration.ofSeconds(60);
@@ -282,6 +377,11 @@ public class AppProperties {
         }
     }
 
+    /**
+     * 对象存储配置。
+     *
+     * <p>当前实现使用阿里云 OSS；bucket、ak/sk、region 全部具备时才允许上传。</p>
+     */
     public static class Storage {
         private String provider = "aliyun-oss";
         private String region = "";
@@ -355,9 +455,14 @@ public class AppProperties {
         }
     }
 
+    /**
+     * 各业务场景的限流桶。
+     */
     public static class RateLimit {
         private final Bucket authLogin = new Bucket(10, Duration.ofMinutes(1));
         private final Bucket authRegister = new Bucket(5, Duration.ofHours(1));
+        private final Bucket authSendCode = new Bucket(5, Duration.ofMinutes(10));
+        private final Bucket authRefresh = new Bucket(30, Duration.ofMinutes(1));
         private final Bucket importText = new Bucket(10, Duration.ofHours(1));
         private final Bucket aiExtraction = new Bucket(60, Duration.ofMinutes(1));
         private final Bucket aiEmbedding = new Bucket(120, Duration.ofMinutes(1));
@@ -368,6 +473,14 @@ public class AppProperties {
 
         public Bucket getAuthRegister() {
             return authRegister;
+        }
+
+        public Bucket getAuthSendCode() {
+            return authSendCode;
+        }
+
+        public Bucket getAuthRefresh() {
+            return authRefresh;
         }
 
         public Bucket getImportText() {
@@ -383,6 +496,11 @@ public class AppProperties {
         }
     }
 
+    /**
+     * token bucket 参数。
+     *
+     * <p>capacity 表示一个周期内最多允许的请求数，refillPeriod 表示令牌补满周期。</p>
+     */
     public static class Bucket {
         private boolean enabled = true;
         private int capacity;
@@ -424,6 +542,9 @@ public class AppProperties {
         }
     }
 
+    /**
+     * 业务缓存 TTL 配置。
+     */
     public static class Cache {
         private Duration importJobTtl = Duration.ofMinutes(30);
         private Duration aiResultTtl = Duration.ofDays(1);

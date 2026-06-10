@@ -2,6 +2,11 @@ package com.gorway.interreview.common;
 
 import java.util.UUID;
 
+/**
+ * 当前线程的 traceId 上下文。
+ *
+ * <p>过滤器会在请求开始时设置、结束时清理；统一响应从这里读取 traceId。</p>
+ */
 public final class TraceContext {
 
     private static final ThreadLocal<String> TRACE_ID = new ThreadLocal<>();

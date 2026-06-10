@@ -8,6 +8,12 @@ import jakarta.persistence.UniqueConstraint;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 用户私有主题。
+ *
+ * <p>主题可以形成树形结构，用于给题目分类和筛选练习。slug 在同一用户下唯一，
+ * path 当前用于保存可读路径，后续可以扩展为完整层级路径。</p>
+ */
 @Entity
 @Table(
     name = "topic",

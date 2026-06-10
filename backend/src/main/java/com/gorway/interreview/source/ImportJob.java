@@ -12,6 +12,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 一次资料导入任务的进度快照。
+ *
+ * <p>任务与文档一一关联，负责记录异步处理状态、片段进度、非致命 warning
+ * 以及失败错误。前端轮询的状态基本都来自这里或它的 Redis 缓存。</p>
+ */
 @Entity
 @Table(name = "import_job")
 public class ImportJob {
@@ -140,6 +146,12 @@ public class ImportJob {
         return updatedAt;
     }
 
+    /**
+     * 追加非致命导入告警。
+     *
+     * <p>例如 AI 未配置、限流、解析失败后走规则兜底，这些情况不应让任务失败，
+     * 但需要让前端或排查人员知道导入质量可能受影响。</p>
+     */
     public void appendWarning(String warning) {
         if (warning == null || warning.isBlank()) {
             return;

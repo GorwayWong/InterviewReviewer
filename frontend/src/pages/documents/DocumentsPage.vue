@@ -22,7 +22,7 @@
       </el-table-column>
       <el-table-column label="状态" width="120">
         <template #default="{ row }: { row: SourceDocumentResponse }">
-          <el-tag :type="statusTagType(row.importStatus)">{{ statusText(row.importStatus) }}</el-tag>
+          <el-tag :type="statusTagType(row.importStatus)" effect="dark">{{ statusText(row.importStatus) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="题目数" width="100">
@@ -69,6 +69,7 @@ const documents = ref<SourceDocumentResponse[]>([])
 const loading = ref(false)
 const deletingId = ref<UUID | null>(null)
 
+// 文档列表展示的是"导入来源"，不是题库本身；同一道题可能来自多份 Markdown。
 onMounted(() => {
   loadDocuments()
 })
@@ -86,6 +87,7 @@ async function loadDocuments() {
 
 async function handleDelete(document: SourceDocumentResponse) {
   try {
+    // 删除 Markdown 来源时，后端会先解除来源和题目的关系；只有孤儿题目才会被真正删除。
     await ElMessageBox.confirm(
       `确定删除「${document.title}」吗？仅当题目没有其他 Markdown 来源时，对应题目才会一并删除。`,
       '删除 Markdown',
@@ -123,7 +125,7 @@ function statusTagType(status: ImportStatus) {
     case 'FAILED':
       return 'danger'
     case 'PROCESSING':
-      return 'primary'
+      return ''
     default:
       return 'info'
   }

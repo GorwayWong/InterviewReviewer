@@ -10,29 +10,33 @@ class ReviewSchedulerTest {
     private final ReviewScheduler scheduler = new ReviewScheduler();
 
     @Test
-    void forgotMovesCardSoonerAndIncrementsLapse() {
+    void againKeepsCardOutOfTheSameDayQueueAndIncrementsLapse() {
         ReviewCard card = new ReviewCard();
         card.setStability(2.0);
         card.setDifficulty(5.0);
 
-        scheduler.apply(card, MemoryGrade.FORGOT, Instant.parse("2026-06-06T00:00:00Z"));
+        scheduler.apply(card, MemoryGrade.AGAIN, Instant.parse("2026-06-06T00:00:00Z"));
 
         assertThat(card.getMemoryState()).isEqualTo(MemoryState.FORGOT);
+        assertThat(card.getLastRating()).isEqualTo("AGAIN");
+        assertThat(card.getFsrsCardJson()).isNotBlank();
         assertThat(card.getLapseCount()).isEqualTo(1);
-        assertThat(card.getDueAt()).isEqualTo(Instant.parse("2026-06-06T04:00:00Z"));
-        assertThat(card.getStability()).isLessThan(2.0);
+        assertThat(card.getDueAt()).isEqualTo(Instant.parse("2026-06-07T00:00:00Z"));
     }
 
     @Test
-    void rememberedExtendsInterval() {
+    void goodExtendsIntervalButCapsAtThirtyDays() {
         ReviewCard card = new ReviewCard();
-        card.setStability(2.0);
+        card.setStability(100.0);
         card.setDifficulty(5.0);
+        card.setReviewCount(1);
+        card.setLastReviewAt(Instant.parse("2026-05-01T00:00:00Z"));
 
-        scheduler.apply(card, MemoryGrade.REMEMBERED, Instant.parse("2026-06-06T00:00:00Z"));
+        scheduler.apply(card, MemoryGrade.GOOD, Instant.parse("2026-06-06T00:00:00Z"));
 
         assertThat(card.getMemoryState()).isEqualTo(MemoryState.REMEMBERED);
         assertThat(card.getDueAt()).isAfter(Instant.parse("2026-06-08T00:00:00Z"));
-        assertThat(card.getDifficulty()).isLessThan(5.0);
+        assertThat(card.getDueAt()).isBeforeOrEqualTo(Instant.parse("2026-07-06T00:00:00Z"));
+        assertThat(card.getLastRating()).isEqualTo("GOOD");
     }
 }

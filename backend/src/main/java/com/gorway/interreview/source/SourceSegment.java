@@ -7,6 +7,12 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 导入文档切分后的片段。
+ *
+ * <p>片段是 AI 抽题的最小处理单元。保存片段可以让后续排查“某道题为什么被抽出来”
+ * 时追溯到原始 Markdown。</p>
+ */
 @Entity
 @Table(name = "source_segment")
 public class SourceSegment {

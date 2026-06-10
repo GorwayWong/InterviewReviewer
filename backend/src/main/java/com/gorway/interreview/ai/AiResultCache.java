@@ -8,6 +8,12 @@ import java.util.Optional;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * AI 结果缓存。
+ *
+ * <p>缓存覆盖三类高成本结果：抽题、Embedding、合并裁决。key 中只放模型名和内容 hash，
+ * 不暴露原始资料内容。Redis 异常时直接降级为未命中，不影响导入。</p>
+ */
 @Service
 public class AiResultCache {
 

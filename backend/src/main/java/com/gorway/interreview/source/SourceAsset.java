@@ -9,6 +9,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 用户上传的资料素材。
+ *
+ * <p>当前主要记录图片在 OSS 中的 objectKey、公开 URL、MIME、大小和校验和。
+ * documentId 允许为空，表示素材可以先上传，再由 Markdown 文档引用或后续绑定。</p>
+ */
 @Entity
 @Table(name = "source_asset")
 public class SourceAsset {

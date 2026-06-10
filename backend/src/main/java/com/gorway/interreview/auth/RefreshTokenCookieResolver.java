@@ -5,6 +5,9 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
+/**
+ * 从请求 cookie 中读取 refresh token。
+ */
 @Component
 public class RefreshTokenCookieResolver {
 
@@ -14,6 +17,9 @@ public class RefreshTokenCookieResolver {
         this.appProperties = appProperties;
     }
 
+    /**
+     * 按配置中的 cookie 名查找 refresh token。
+     */
     public String resolve(HttpServletRequest request) {
         if (request == null || request.getCookies() == null) {
             return null;

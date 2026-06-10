@@ -8,6 +8,12 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 题目和主题的关联关系。
+ *
+ * <p>一题可以挂多个主题；primaryTopic/confidence 为未来更复杂的主题推荐预留，
+ * 当前导入流程会把 AI 返回的主题都作为主主题保存。</p>
+ */
 @Entity
 @Table(name = "question_topic")
 public class QuestionTopic {

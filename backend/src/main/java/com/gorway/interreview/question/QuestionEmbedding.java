@@ -9,6 +9,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 题目的 Embedding 元数据。
+ *
+ * <p>embeddingJson 保存向量的 JSON 副本；数据库迁移中还会有 pgvector 类型的 embedding 列，
+ * 由 {@link QuestionVectorRepository} 写入，用于近邻检索。</p>
+ */
 @Entity
 @Table(name = "question_embedding")
 public class QuestionEmbedding {

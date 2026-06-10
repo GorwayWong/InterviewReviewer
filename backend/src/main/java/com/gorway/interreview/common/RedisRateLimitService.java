@@ -7,6 +7,12 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 
+/**
+ * 基于 Redis 的 token bucket 限流服务。
+ *
+ * <p>认证、导入和 AI 调用都复用这个组件。Redis 异常时选择放行，
+ * 因为限流是保护性能力，不应在缓存基础设施故障时阻断核心业务。</p>
+ */
 @Service
 public class RedisRateLimitService {
 
@@ -52,12 +58,20 @@ public class RedisRateLimitService {
         this.redisTemplate = redisTemplate;
     }
 
+    /**
+     * 检查并在超过限额时抛出 429 业务异常。
+     */
     public void requireAllowed(String key, AppProperties.Bucket bucket, String message) {
         if (!isAllowed(key, bucket)) {
             throw ApiException.tooManyRequests(message);
         }
     }
 
+    /**
+     * 消耗一个令牌。
+     *
+     * <p>Lua 脚本同时更新令牌数和刷新时间戳，保证多实例并发下限流计算是原子的。</p>
+     */
     public boolean isAllowed(String key, AppProperties.Bucket bucket) {
         if (key == null || key.isBlank() || bucket == null || !bucket.isEnabled()) {
             return true;

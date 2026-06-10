@@ -41,6 +41,13 @@ app:
     refresh-ttl: ${JWT_REFRESH_TTL:P30D}
     cookie-secure: ${JWT_COOKIE_SECURE:false}
     cookie-same-site: ${JWT_COOKIE_SAME_SITE:Lax}
+  auth:
+    send-code-cooldown: ${AUTH_SEND_CODE_COOLDOWN:PT60S}
+    verification-code-ttl: ${AUTH_VERIFICATION_CODE_TTL:PT10M}
+    verification-mail-from: ${AUTH_VERIFICATION_MAIL_FROM:}
+    verification-mail-subject: ${AUTH_VERIFICATION_MAIL_SUBJECT:InterReview 注册验证码}
+  cors:
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
   ai:
     deepseek:
       api-key: ${DEEPSEEK_API_KEY:}
@@ -67,6 +74,9 @@ app:
     auth-register:
       capacity: ${RATE_LIMIT_AUTH_REGISTER_CAPACITY:5}
       refill-period: ${RATE_LIMIT_AUTH_REGISTER_REFILL:PT1H}
+    auth-refresh:
+      capacity: ${RATE_LIMIT_AUTH_REFRESH_CAPACITY:30}
+      refill-period: ${RATE_LIMIT_AUTH_REFRESH_REFILL:PT1M}
     import-text:
       capacity: ${RATE_LIMIT_IMPORT_TEXT_CAPACITY:10}
       refill-period: ${RATE_LIMIT_IMPORT_TEXT_REFILL:PT1H}

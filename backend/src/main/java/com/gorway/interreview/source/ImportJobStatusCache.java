@@ -9,6 +9,14 @@ import java.util.UUID;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * 导入任务状态缓存。
+ *
+ * <p>导入过程中前端会频繁轮询进度，缓存可以减少数据库读压力。缓存值带 userId，
+ * 即使用户猜到 jobId，也无法从缓存读取别人的任务状态。</p>
+ *
+ * <p>Redis 读写失败会静默降级，服务层会回数据库查询，导入流程本身不依赖缓存强一致。</p>
+ */
 @Service
 public class ImportJobStatusCache {
 

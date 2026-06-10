@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 
 export const routes: RouteRecordRaw[] = [
+  // guestOnly 页面只给未登录用户访问，已登录用户会被路由守卫送回练习页。
   {
     path: '/login',
     component: AuthLayout,
@@ -28,6 +29,7 @@ export const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  // AppLayout 下是登录后的主业务区：练习、导入 Markdown、管理导入来源。
   {
     path: '/',
     component: AppLayout,
@@ -47,6 +49,11 @@ export const routes: RouteRecordRaw[] = [
         path: 'documents',
         name: 'documents',
         component: () => import('@/pages/documents/DocumentsPage.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'profile',
+        component: () => import('@/pages/profile/ProfilePage.vue'),
       },
     ],
   },

@@ -10,6 +10,12 @@ import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
+/**
+ * 资料和题目的关联表。
+ *
+ * <p>它表示“这道题从这份资料中出现过”。同一道题可以关联多份资料，
+ * 因此删除资料时不能直接删除题目，必须先判断是否还存在其他来源。</p>
+ */
 @Entity
 @Table(
     name = "source_question",

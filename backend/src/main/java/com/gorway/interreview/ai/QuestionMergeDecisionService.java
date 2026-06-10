@@ -10,6 +10,12 @@ import java.util.Locale;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * 语义相似题的合并裁决服务。
+ *
+ * <p>向量检索只能说明两道题“看起来接近”，不能直接证明它们是同一道题。
+ * 本服务把新题和候选题交给模型判断，只有高置信度 MERGE 才允许复用已有题。</p>
+ */
 @Service
 public class QuestionMergeDecisionService {
 
@@ -38,6 +44,12 @@ public class QuestionMergeDecisionService {
         this.aiResultCache = aiResultCache;
     }
 
+    /**
+     * 从候选列表中寻找可以合并的目标题。
+     *
+     * <p>候选会按向量距离排序传入；一旦模型确认高置信度合并，就返回目标题 id。
+     * 没有模型配置或没有候选时，默认保持分离，宁可多一张题也不误合并。</p>
+     */
     public QuestionMergeDecision decide(QuestionCard newQuestion, List<SimilarQuestionCandidate> candidates) {
         if (!chatModelClient.isConfigured() || candidates == null || candidates.isEmpty()) {
             return QuestionMergeDecision.keepSeparate("MERGE_LLM_DISABLED_OR_NO_CANDIDATES");
@@ -51,6 +63,11 @@ public class QuestionMergeDecisionService {
         return QuestionMergeDecision.keepSeparate("NO_CANDIDATE_CONFIRMED_BY_LLM");
     }
 
+    /**
+     * 判断新题和一个候选题是否等价。
+     *
+     * <p>裁决结果按新题 canonical key 和候选题 id 缓存，避免重复询问模型。</p>
+     */
     private QuestionMergeDecision decideOne(QuestionCard newQuestion, SimilarQuestionCandidate candidate) {
         String canonicalKey = canonicalKey(newQuestion.stemMd());
         if (aiResultCache != null) {
@@ -116,6 +133,9 @@ public class QuestionMergeDecisionService {
         }
     }
 
+    /**
+     * 生成用于合并裁决缓存的题面 key。
+     */
     private String canonicalKey(String stemMd) {
         String normalized = Normalizer.normalize(stemMd == null ? "" : stemMd, Normalizer.Form.NFKC)
             .toLowerCase(Locale.ROOT)

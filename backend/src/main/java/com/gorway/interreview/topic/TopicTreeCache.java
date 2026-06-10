@@ -11,6 +11,12 @@ import java.util.UUID;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * 主题树缓存。
+ *
+ * <p>主题树读多写少，导入新主题时会调用 evict 清理缓存。Redis 失败时直接视为未命中，
+ * 由 {@link TopicService} 回数据库重建。</p>
+ */
 @Service
 public class TopicTreeCache {
 

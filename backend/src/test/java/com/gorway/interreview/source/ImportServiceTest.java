@@ -159,6 +159,12 @@ class ImportServiceTest {
         assertThat(sourceSegmentRepository.count()).isZero();
         assertThat(sourceQuestionRepository.count()).isZero();
         assertThat(importJobRepository.count()).isZero();
+        // question and review card survive because the user still has a review card
+        assertThat(questionRepository.count()).isEqualTo(1);
+        assertThat(reviewCardRepository.findByUserId(userId)).hasSize(1);
+
+        // question is fully deleted only after the user removes the review card
+        practiceService().deleteQuestion(questionRepository.findAll().get(0).getId());
         assertThat(questionRepository.count()).isZero();
         assertThat(reviewCardRepository.findByUserId(userId)).isEmpty();
     }
